@@ -1,0 +1,70 @@
+#include <iostream>
+#include <cmath>
+#include <functional>
+#include <iomanip>
+
+using namespace std;
+
+double f_calculo(double x, double A, double B, double a_limite) {
+
+    return (A * x * x + B) / (x - a_limite); 
+}
+
+void analisarLimite(double A, double B, double a) {
+    double epsilon = 1e-6; 
+    
+=    auto f = [&](double x) {
+        return f_calculo(x, A, B, a);
+    };
+
+    cout << fixed << setprecision(8); 
+    cout << "\n--- ANALISANDO LIMITE ---" << endl;
+    cout << "Função f(x) = (" << A << "x^2 + " << B << ") / (x - " << a << ")" << endl;
+
+    double fa = f(a);
+    if (!isnan(fa) && !isinf(fa)) {
+        cout << "L = " << fa << " (Substituição Direta)" << endl;
+        return;
+    }
+    
+    cout << "Ponto 'a': " << a << " -> Indeterminado/fora do domínio." << endl;
+
+    double l_dir = f(a + epsilon);
+    double l_esq = f(a - epsilon);
+    
+    cout << "  L+ (Direita) ≈ " << l_dir << endl;
+    cout << "  L- (Esquerda) ≈ " << l_esq << endl;
+
+    if (abs(l_dir - l_esq) < 1e-4) {
+        double L = (l_dir + l_esq) / 2.0;
+        
+        cout << "ANÁLISE: Limites Laterais Convergem." << endl;
+        if (isinf(L)) {
+            cout << "RESULTADO FINAL: L = " << (L > 0 ? "+INF" : "-INF") << " (Divergente)" << endl;
+        } else {
+            cout << "RESULTADO FINAL: L ≈ " << L << " (Finito Estimado)" << endl;
+        }
+    } else {
+        cout << "ANÁLISE: Limites Laterais Diferem." << endl;
+        cout << "RESULTADO FINAL: O limite é INEXISTENTE." << endl;
+    }
+    cout << "------------------------" << endl;
+}
+
+int main() {
+    double A, B, a;
+
+    cout << "--- ENTRADA DE DADOS ---" << endl;
+    
+    cout << "Digite o coeficiente A (para x^2): ";
+    cin >> A;
+    cout << "Digite o coeficiente B (constante do numerador): ";
+    cin >> B;
+    
+    cout << "Digite o ponto 'a' onde o limite será analisado: ";
+    cin >> a;
+    
+    analisarLimite(A, B, a);
+
+    return 0;
+}
